@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+build/
+dist/
+.DS_Store
+# 运行产物：数据库、报告、导出
+*.db
+*.db-journal
+data/
+report.html
+*.csv.bak
+out/

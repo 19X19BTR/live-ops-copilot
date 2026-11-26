@@ -1,0 +1,60 @@
+# 直播运营分析 · nginx 反代示例
+#
+# 假设：
+#   - live-ops-copilot 跑在 127.0.0.1:8000
+#   - 域名 bi.example.com，已配好 HTTPS 证书
+#
+# 用法：拷到 /etc/nginx/conf.d/liveops.conf，改域名，nginx -t && systemctl reload nginx
+
+server {
+    listen 80;
+    server_name bi.example.com;
+    return 301 https://$host$request_uri;
+}
+
+server {
+    listen 443 ssl http2;
+    server_name bi.example.com;
+
+    ssl_certificate     /etc/nginx/ssl/bi.example.com.pem;
+    ssl_certificate_key /etc/nginx/ssl/bi.example.com.key;
+    ssl_protocols       TLSv1.2 TLSv1.3;
+
+    # 客户数据不要被搜索引擎收录
+    add_header X-Robots-Tag "noindex, nofollow" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header Referrer-Policy "no-referrer" always;
+
+    # 导入大 CSV 时放宽一点（后端上限 8 MB，这里留余量）
+    client_max_body_size 10m;
+
+    # 允许上传文件类型限制在 CSV 文本
+    location /api/import {
+        proxy_pass http://127.0.0.1:8000;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_read_timeout 60s;
+    }
+
+    location / {
+        proxy_pass http://127.0.0.1:8000;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+
+    # 若只在公司内网用，可以用 allow/deny 再收一层
+    # allow 10.0.0.0/8;
+    # deny all;
+}
+
+# 可选：内网 IP 直接访问（不走域名、不走证书）
+# server {
+#     listen 8081;
+#     server_name _;
+#     location / {
+#         proxy_pass http://127.0.0.1:8000;
+#     }
+# }

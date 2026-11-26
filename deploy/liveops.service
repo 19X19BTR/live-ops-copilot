@@ -1,0 +1,31 @@
+[Unit]
+Description=live-ops-copilot（直播运营智能分析）
+Documentation=https://github.com/19X19BTR/live-ops-copilot
+After=network.target
+
+[Service]
+Type=simple
+# 按实际部署路径修改
+WorkingDirectory=/opt/liveops
+ExecStart=/usr/bin/python3 -m liveops serve --db /var/lib/liveops/data.db --host 127.0.0.1 --port 8000
+Restart=on-failure
+RestartSec=3
+
+# 运行账号：不要用 root
+User=liveops
+Group=liveops
+
+# 日志走 journald，也可以用 StandardOutput=append:/var/log/liveops.log
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=liveops
+
+# 基础加固：只读系统目录、私有临时目录
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/liveops
+
+[Install]
+WantedBy=multi-user.target

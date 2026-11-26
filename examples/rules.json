@@ -1,0 +1,138 @@
+{
+  "version": 1,
+  "note": "阈值可按类目调整：美妆退款率天然高于食品。改这个文件不需要改代码。",
+  "rules": [
+    {
+      "code": "refund_risk",
+      "level": "risk",
+      "when": {
+        "metric": "refund_rate",
+        "op": ">=",
+        "value": 0.3
+      },
+      "title": "退款率 {refund_rate} 偏高",
+      "detail": "本场 GMV {gmv}，其中退款 {refund}。",
+      "action": "先看退款原因分布（品质/发货/描述不符），再判断是不是话术把货讲过头了。",
+      "family": "refund_rate"
+    },
+    {
+      "code": "refund_warn",
+      "level": "warn",
+      "when": {
+        "metric": "refund_rate",
+        "op": ">=",
+        "value": 0.2
+      },
+      "title": "退款率 {refund_rate} 略高",
+      "detail": "高于 20% 的安全线，还没到危险区。",
+      "action": "盯住退款最高的 2 个 SKU，别让结构性问题蔓延。",
+      "family": "refund_rate"
+    },
+    {
+      "code": "refund_good",
+      "level": "good",
+      "when": {
+        "metric": "refund_rate",
+        "op": "<",
+        "value": 0.1
+      },
+      "title": "退款率 {refund_rate} 健康",
+      "detail": "低于 10%，货品与话术匹配度不错。",
+      "action": "把本场的讲品节奏和售后话术沉淀成模板。",
+      "family": "refund_rate"
+    },
+    {
+      "code": "top_product_risk",
+      "level": "risk",
+      "when": {
+        "metric": "top_product_share",
+        "op": ">=",
+        "value": 0.6
+      },
+      "title": "单品集中度 {top_product_share}",
+      "detail": "一场直播的钱大半来自一个品，这个品断货或降价当天就没量。",
+      "action": "拆 2–3 个价格带的备选品，把过品节奏打散。"
+    },
+    {
+      "code": "uv_value_low",
+      "level": "warn",
+      "when": {
+        "metric": "uv_value",
+        "op": "<",
+        "value": 1.0
+      },
+      "title": "UV 价值 {uv_value} 偏低",
+      "detail": "累计观看 {uv} 人，净成交 {net_gmv}。",
+      "action": "先判断是流量不精准还是承接没接住，回看流量卡在哪一段讲解。"
+    },
+    {
+      "code": "conversion_low",
+      "level": "warn",
+      "when": {
+        "metric": "conversion_rate",
+        "op": "<",
+        "value": 0.01
+      },
+      "title": "转化率 {conversion_rate} 偏低",
+      "detail": "{uv} 人观看，成交 {orders} 单。",
+      "action": "检查开场钩子、限时机制和支付引导，尤其是前 5 分钟。"
+    },
+    {
+      "code": "followers_flat",
+      "level": "warn",
+      "when": {
+        "metric": "new_followers",
+        "op": "<=",
+        "value": 0
+      },
+      "title": "本场没有涨粉",
+      "detail": "有成交但没沉淀，下一场还要重新买流量。",
+      "action": "在讲解里插 2 次关注引导，配一个小福利做钩子。"
+    },
+    {
+      "code": "gmv_per_hour_low",
+      "level": "warn",
+      "when": {
+        "metric": "gmv_per_hour",
+        "op": "<",
+        "value": 500
+      },
+      "title": "时均 GMV {gmv_per_hour} 偏低",
+      "detail": "播了 {minutes} 分钟，GMV {gmv}。",
+      "action": "先看是不是开播前 30 分钟在空转，把主推品往前提。"
+    },
+    {
+      "code": "pareto_healthy",
+      "level": "good",
+      "when": {
+        "all": [
+          {
+            "metric": "sku_80",
+            "op": "<=",
+            "value": 3
+          },
+          {
+            "metric": "top_product_share",
+            "op": "<",
+            "value": 0.45
+          }
+        ]
+      },
+      "title": "{sku_80} 个 SKU 贡献了 80% GMV",
+      "detail": "货盘结构健康：头部集中但不极端。",
+      "action": "头部品保持曝光，尾部品考虑替换。"
+    },
+    {
+      "code": "gmv_strong",
+      "level": "good",
+      "when": {
+        "metric": "gmv",
+        "op": ">=",
+        "value": 10000
+      },
+      "title": "本场 GMV {gmv}，是好场次",
+      "detail": "净成交 {net_gmv}，客单价 {avg_order_value}。",
+      "action": "把这场的话术结构、过品顺序、投流计划记录下来，下场复制。"
+    }
+  ]
+}

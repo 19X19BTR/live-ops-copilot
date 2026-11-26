@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>直播运营智能分析 · live-ops-copilot</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>直播运营智能分析</h1>
+    <span class="sub" id="health">正在连接…</span>
+  </header>
+
+  <div id="authBox" class="card hidden" style="margin-top:16px">
+    <p class="sub">这个实例开启了 token 鉴权，请输入访问 token（会存在浏览器本地）</p>
+    <div class="row">
+      <input type="text" id="tokenInput" placeholder="X-Auth-Token">
+      <button id="tokenSave">保存</button>
+    </div>
+  </div>
+
+  <h2>场次列表</h2>
+  <div id="emptyHint" class="note hidden">
+    数据库还是空的。先在下面导入 <code>examples/</code> 里的示例 CSV（场次 → 货盘 → 订单），
+    或者用命令行：<code>python -m liveops import --db data.db --samples</code>
+  </div>
+  <table id="sessionsTable">
+    <thead>
+      <tr><th>场次</th><th>开播</th><th>时长</th><th>GMV</th><th>净成交</th>
+          <th>退款率</th><th>UV 价值</th><th>订单</th></tr>
+    </thead>
+    <tbody id="sessionsBody"></tbody>
+  </table>
+
+  <div id="detail" class="hidden">
+    <h2 id="detailTitle">场次详情</h2>
+    <div class="row" style="margin-bottom:12px">
+      <a id="reportLink" class="sub" href="#" target="_blank">打开完整 HTML 报告 ↗</a>
+      <a id="csvLink" class="sub" href="#" target="_blank">导出明细 CSV ↗</a>
+    </div>
+
+    <div class="grid" id="kpis"></div>
+
+    <h2>归因：钱为什么多/少了</h2>
+    <div class="card" id="attribution"></div>
+
+    <h2>诊断结论</h2>
+    <div id="findings"></div>
+
+    <h2>下一场排品建议</h2>
+    <div id="assortment"></div>
+
+    <h2>话术审计</h2>
+    <div id="scriptAudit"></div>
+  </div>
+
+  <h2>导入数据</h2>
+  <div class="card">
+    <div class="row">
+      <select id="kind">
+        <option value="sessions">场次</option>
+        <option value="products">货盘</option>
+        <option value="orders" selected>订单</option>
+        <option value="campaigns">投流计划</option>
+        <option value="scripts">话术</option>
+      </select>
+      <input type="file" id="file" accept=".csv,text/csv">
+      <button id="upload">导入</button>
+      <span class="sub" id="uploadResult"></span>
+    </div>
+    <p class="sub">文件只在浏览器里读成文本后提交，不会上传到任何外部服务；重复导入不会重复计数。</p>
+  </div>
+
+  <h2>话术体检（粘贴一段试试）</h2>
+  <div class="card">
+    <textarea id="auditText" placeholder="粘贴一段直播话术，例如：姐妹们看这个防晒衣，UPF50+，实测 3 小时不闷汗，今天限时 129 只要 99，扣 1 上车"></textarea>
+    <div class="row" style="margin-top:10px">
+      <button id="auditBtn">体检</button>
+      <span class="sub" id="auditResult"></span>
+    </div>
+  </div>
+
+  <footer>live-ops-copilot · 数据保存在你自己服务器的 SQLite 里，不上传任何地方</footer>
+</div>
+<script src="/static/app.js"></script>
+</body>
+</html>

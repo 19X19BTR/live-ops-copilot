@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "live-ops-copilot"
+version = "1.0.0"
+description = "直播运营智能分析平台：导入 CSV → 归因诊断 → 排品建议 → 话术审计 → 报告，可私有化部署"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "唐瑞 (Tang Rui)" }]
+keywords = ["live-streaming", "ecommerce", "analytics", "fde", "self-hosted",
+            "sqlite", "report", "dashboard"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Topic :: Office/Business",
+]
+
+[project.scripts]
+liveops = "liveops.cli:main"
+
+[tool.setuptools]
+packages = ["liveops"]
+
+[tool.setuptools.package-data]
+liveops = ["web/*.html", "web/*.js", "web/*.css"]
