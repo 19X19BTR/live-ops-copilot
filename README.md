@@ -207,3 +207,30 @@ python -m unittest discover -s tests -t .
 ## License
 
 MIT
+
+## 数据从哪来：平台取数
+
+不再只有「手工导 CSV」。`liveops/connectors.py` 直接对接两个平台：
+
+| | 千川（投放报表） | 抖店（订单） |
+|---|---|---|
+| 成功码 | `0` | **`10000`** |
+| 分页参数 | `page` / `page_size` | **`page` / `size`** |
+| 认证 | `Access-Token` 请求头 | 参数 + 签名 |
+| 金额 | **分 → 元**（/100） | 元 |
+
+```bash
+# 离线演练：走 fixtures/，不联网
+python -m liveops.sync --db data.db --since 2026-12-01 --dry-run
+
+# 真实拉数
+export LIVEOPS_QC_ACCESS_TOKEN=... LIVEOPS_QC_ADVERTISER_ID=...
+export LIVEOPS_DD_APP_KEY=... LIVEOPS_DD_APP_SECRET=... LIVEOPS_DD_ACCESS_TOKEN=...
+python -m liveops.sync --db data.db --since 2026-12-01
+```
+
+拉完照样能跑原来的分析：`python -m liveops.cli review --db data.db`。
+
+数据层同时支持 **SQLite 与 PostgreSQL**——把 `--db` 换成
+`postgresql://user:pw@host:5432/liveops` 即可（需要 `pip install "psycopg[binary]"`）。
+

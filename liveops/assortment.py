@@ -92,10 +92,17 @@ def build_plan(products: list[dict], history: dict[str, dict], *,
 
     # 阶段二：按分数补充，同品类做 10% 惩罚（避免整盘都是同一种货）
     remaining = [c for c in filtered if c["name"] not in used]
+
+    # 函数工厂放在循环外：闭包捕获的是参数而不是循环变量，
+    # 既避开 B023（不绑定循环变量），也避开 B006（可变默认参数）
+    def _make_adjuster(picked: frozenset):
+        def adjusted(c: dict) -> float:
+            return c["score"] * (0.9 if c["category"] in picked else 1.0)
+        return adjusted
+
     while len(picks) < pick and remaining:
         picked_categories = {p["category"] for p in picks}
-        def adjusted(c: dict) -> float:
-            return c["score"] * (0.9 if c["category"] in picked_categories else 1.0)
+        adjusted = _make_adjuster(frozenset(picked_categories))
         remaining.sort(key=adjusted, reverse=True)
         candidate = remaining.pop(0)
         trial = picks + [candidate]

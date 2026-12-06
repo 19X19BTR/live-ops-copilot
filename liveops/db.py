@@ -85,8 +85,93 @@ CREATE TABLE IF NOT EXISTS imports (
 """
 
 
+class PgConnection:
+    """把 PostgreSQL 连接包装成 sqlite3.Connection 的样子。
+
+    业务代码里大量 `conn.execute("... ?", (...))` 与 `:name` 命名参数，
+    如果为了支持 PG 全部改一遍，改动面比收益大。这里做两层转译：
+      - `?` → `%s`，`:name` → `%(name)s`
+      - 返回的行包成 dict，让 `row["col"]` 继续可用
+    代价是每行多一层字典，分析场景（几千行）可以接受。
+    """
+
+    def __init__(self, raw):
+        self._raw = raw
+
+    @staticmethod
+    def _adapt(sql: str) -> str:
+        import re
+        sql = re.sub(r":([a-zA-Z_][a-zA-Z0-9_]*)", r"%()s", sql)   # 命名参数
+        return sql.replace("?", "%s")                                # 位置参数
+
+    def execute(self, sql: str, params=()):
+        cur = self._raw.cursor()
+        cur.execute(self._adapt(sql), params)
+        return _PgCursor(cur)
+
+    def executemany(self, sql: str, seq):
+        cur = self._raw.cursor()
+        cur.executemany(self._adapt(sql), seq)
+        return _PgCursor(cur)
+
+    def executescript(self, script: str) -> None:
+        cur = self._raw.cursor()
+        cur.execute(script)
+        self._raw.commit()
+
+    def commit(self):
+        self._raw.commit()
+
+    def rollback(self):
+        self._raw.rollback()
+
+    def close(self):
+        self._raw.close()
+
+
+class _PgCursor:
+    def __init__(self, cur):
+        self._cur = cur
+
+    def fetchall(self):
+        cols = [d[0] for d in (self._cur.description or [])]
+        return [dict(zip(cols, row)) for row in self._cur.fetchall()]
+
+    def fetchone(self):
+        row = self._cur.fetchone()
+        if row is None:
+            return None
+        cols = [d[0] for d in (self._cur.description or [])]
+        return dict(zip(cols, row))
+
+    def __iter__(self):
+        return iter(self.fetchall())
+
+
 def connect(db_path: str | Path) -> sqlite3.Connection:
-    """打开（或创建）数据库，并确保表结构存在。"""
+    """打开（或创建）数据库，并确保表结构存在。
+
+    参数可以是本地路径（SQLite），也可以是 `postgresql://user:pw@host/db`。
+    后者需要 `pip install "psycopg[binary]"`。
+    """
+    target = str(db_path)
+    if target.startswith(("postgresql://", "postgres://")):
+        dsn = "postgresql://" + target[len("postgres://"):] if target.startswith("postgres://") else target
+        try:
+            import psycopg  # type: ignore
+            raw = psycopg.connect(dsn)
+        except ImportError:
+            try:
+                import psycopg2  # type: ignore
+                raw = psycopg2.connect(dsn)
+            except ImportError as exc:
+                raise RuntimeError(
+                    '连 PostgreSQL 需要驱动：pip install "psycopg[binary]"'
+                ) from exc
+        conn = PgConnection(raw)
+        PgConnection.executescript(conn, SCHEMA)
+        return conn
+
     path = Path(db_path)
     if path.parent and not path.parent.exists():
         path.parent.mkdir(parents=True, exist_ok=True)

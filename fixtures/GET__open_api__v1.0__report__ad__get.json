@@ -1,0 +1,32 @@
+{
+ "code": 0,
+ "message": "OK",
+ "data": {
+  "list": [
+   {
+    "dimensions": {
+     "stat_time": "2026-12-01",
+     "cdp_project_id": "PLAN-A"
+    },
+    "metrics": {
+     "stat_cost": 150000,
+     "total_pay_amount": 420000,
+     "total_pay_order_count": 26,
+     "show_cnt": 88000
+    }
+   },
+   {
+    "dimensions": {
+     "stat_time": "2026-12-01",
+     "cdp_project_id": "PLAN-B"
+    },
+    "metrics": {
+     "stat_cost": 60000,
+     "total_pay_amount": 90000,
+     "total_pay_order_count": 7,
+     "show_cnt": 31000
+    }
+   }
+  ]
+ }
+}

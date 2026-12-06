@@ -1,0 +1,32 @@
+{
+ "code": 10000,
+ "message": "success",
+ "data": {
+  "order_list": [
+   {
+    "order_id": "DD-1001",
+    "pay_amount": "299.00",
+    "refund_amount": "0",
+    "pay_time": "2026-12-01 10:05:00",
+    "sku_order_list": [
+     {
+      "sku_id": "SKU-1",
+      "item_num": 1
+     }
+    ]
+   },
+   {
+    "order_id": "DD-1002",
+    "pay_amount": "158.00",
+    "refund_amount": "158.00",
+    "pay_time": "2026-12-01 11:30:00",
+    "sku_order_list": [
+     {
+      "sku_id": "SKU-2",
+      "item_num": 2
+     }
+    ]
+   }
+  ]
+ }
+}
