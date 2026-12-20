@@ -1,5 +1,7 @@
 # live-ops-copilot · 直播运营智能分析平台
 
+[![CI](https://github.com/19X19BTR/live-ops-copilot/actions/workflows/ci.yml/badge.svg)](https://github.com/19X19BTR/live-ops-copilot/actions/workflows/ci.yml)
+
 > 给中小电商团队的**私有化**直播运营分析系统：导入 CSV → 归因诊断 → 排品建议 → 话术审计 → 一键出报告。
 > 零第三方依赖、单文件 SQLite、一条命令部署、客户自己就能维护。
 

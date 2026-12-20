@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    name: Python ${{ matrix.python-version }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Python 3.9 已 EOL，ubuntu-latest（26.04）不再提供预编译包，
+          # 单独放到 22.04 上验证支持的最低版本。
+          - python-version: "3.9"
+            os: ubuntu-22.04
+          - python-version: "3.11"
+            os: ubuntu-latest
+          - python-version: "3.12"
+            os: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 设置 Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: 语法检查（py_compile）
+        run: python -m compileall -q liveops tests
+
+      - name: 安装依赖
+        run: pip install -r requirements.txt pytest
+
+      - name: 运行测试（pytest）
+        run: python -m pytest -q
